@@ -1,0 +1,64 @@
+# 1. Create a network for all containers
+podman network create graylog-net
+
+# 2. Start MongoDB
+podman run --name mongo \
+  -d --rm \
+  --network graylog-net \
+  -e MONGO_INITDB_ROOT_USERNAME=admin \
+  -e MONGO_INITDB_ROOT_PASSWORD=admin \
+  mongo:6.0
+
+
+# 3. Start OpenSearch
+podman run --name opensearch \
+  -d --rm \
+  --network graylog-net \
+  -e "discovery.type=single-node" \
+  -e "OPENSEARCH_JAVA_OPTS=-Xms1g -Xmx1g" \
+  -e "plugins.security.disabled=true" \
+  -p 9200:9200 \
+  opensearchproject/opensearch:2.11.1
+
+
+# 4. Start Graylog
+podman run --name graylog \
+  -d --rm \
+  --network graylog-net \
+  -p 9000:9000 \
+  -p 12201:12201/udp \
+  -e GRAYLOG_PASSWORD_SECRET="$(openssl rand -base64 32)" \
+  -e GRAYLOG_ROOT_PASSWORD_SHA2="$(echo -n admin | sha256sum | awk '{print $1}')" \
+  -e GRAYLOG_HTTP_EXTERNAL_URI="http://127.0.0.1:9000/" \
+  -e GRAYLOG_MONGODB_URI="mongodb://admin:admin@mongo:27017/admin" \
+  -e GRAYLOG_ELASTICSEARCH_HOSTS="http://opensearch:9200" \
+  graylog/graylog:6.3.3
+
+
+
+# 3. Start OpenSearch
+podman run --name opensearch \
+  -d --rm \
+  --network graylog-net \
+  -e "discovery.type=single-node" \
+  -e "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m" \
+  -p 9200:9200 \
+  opensearchproject/opensearch:2.11.1
+
+
+# 4. Start Graylog
+podman run --name graylog \
+  -d --rm \
+  --network graylog-net \
+  -p 9000:9000 \
+  -p 12201:12201/udp \
+  -e GRAYLOG_PASSWORD_SECRET="$(openssl rand -base64 32)" \
+  -e GRAYLOG_ROOT_PASSWORD_SHA2="$(echo -n admin | sha256sum | awk '{print $1}')" \
+  -e GRAYLOG_HTTP_EXTERNAL_URI="http://127.0.0.1:9000/" \
+  -e GRAYLOG_MONGODB_URI="mongodb://admin:admin@mongo:27017/admin" \
+  -e GRAYLOG_ELASTICSEARCH_HOSTS="https://admin:admin@opensearch:9200" \
+  graylog/graylog:6.3.3
+
+
+Go to: http://192.168.100.20:9000
+username/password: admin/admin

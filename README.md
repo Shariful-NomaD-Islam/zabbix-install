@@ -53,6 +53,32 @@ Unified installer for Zabbix Agent 2 (native) or a full Zabbix stack (server, we
 	- Username: `Admin`
 	- Password: `zabbix`
 
+# GrayLog Installer
+
+## Non-secured installation (default)
+```bash
+./graylog-installer.sh
+./graylog-installer.sh non-secured
+```
+
+## Secured installation
+```bash
+./graylog-installer.sh secured
+```
+
+## Help
+```bash
+./graylog-installer.sh help
+```
+
+## Access:
+
+- Web Interface: [http://localhost:9000](http://localhost:9000)
+    - Username/Password: admin/admin
+- OpenSearch: [http://localhost:9200](http://localhost:9200)
+    - Username/Password: admin/admin
+    - GELF Input: UDP port 12201
+
 ## License
 
 MIT
